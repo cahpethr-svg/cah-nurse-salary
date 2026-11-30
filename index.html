@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณเงินเดือนตามเปอร์เซ็นต์ - ผู้ช่วยสัตวแพทย์ & ผู้ช่วยพยาบาล</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Prompt และ Sarabun จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ซ่อนลูกศรขึ้นลงในช่อง input type="number" เพื่อความสวยงาม */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* สไตล์สำหรับการพิมพ์ (Print View) */
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+                font-size: 12pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+            .print-compact {
+                padding: 8px !important;
+            }
+            input {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+        }
+
+        /* แอนิเมชันแถบ Progress */
+        .progress-bar-fill {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- แถบแจ้งเตือนแบบ Toast (แทนการใช้ alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- ส่วนหัว (Header Banner สไตล์ Infographic) -->
+    <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-emerald-700 text-white shadow-lg relative overflow-hidden">
+        <!-- ลวดลายตกแต่งพื้นหลัง -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <circle cx="90" cy="15" r="25" fill="white" />
+                <circle cx="10" cy="85" r="35" fill="white" />
+                <path d="M0,50 Q50,20 100,50 T200,50" stroke="white" stroke-width="2" fill="none" />
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
+                        <i class="fa-solid fa-paw text-teal-100"></i>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-teal-950/40 text-teal-100 text-xs font-medium mb-1 border border-teal-400/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            หมวดหมู่: ผู้ช่วยสัตวแพทย์ / ผู้ช่วยพยาบาล
+                        </div>
+                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight">
+                            ระบบคำนวณเงินเดือนตามเปอร์เซ็นต์
+                        </h1>
+                        <p class="text-teal-100 text-xs sm:text-sm mt-0.5 font-light">
+                            คำนวณสัดส่วนรายได้รายบุคคลแบบเรียลไทม์ พร้อมสรุปภาพรวมงบประมาณ
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ปุ่มเครื่องมือหลักด้านบน -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button onclick="openAddModal()" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm cursor-pointer">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>เพิ่มพนักงาน</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-medium px-3.5 py-2.5 rounded-xl backdrop-blur-sm transition-all text-sm cursor-pointer" title="ดาวน์โหลดไฟล์ Excel (CSV)">
+                        <i class="fa-solid fa-file-excel text-emerald-300"></i>
+                        <span class="hidden sm:inline">ส่งออก CSV</span>
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-medium px-3.5 py-2.5 rounded-xl backdrop-blur-sm transition-all text-sm cursor-pointer" title="พิมพ์รายงาน">
+                        <i class="fa-solid fa-print text-sky-200"></i>
+                        <span class="hidden sm:inline">พิมพ์รายงาน</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ส่วนที่ 1: การ์ดสรุปข้อมูล KPI แบบ Infographic (4 การ์ด) -->
+        <section aria-label="สรุปข้อมูลภาพรวม" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- การ์ด 1: จำนวนพนักงาน -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">บุคลากรทั้งหมด</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="kpi-total-staff" class="text-3xl font-bold text-slate-800">22</span>
+                            <span class="text-sm font-medium text-slate-500">คน</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>ทีมผู้ช่วยสัตวแพทย์/พยาบาล</span>
+                    <span class="text-sky-600 font-medium bg-sky-50 px-2 py-0.5 rounded-full">Active</span>
+                </div>
+            </div>
+
+            <!-- การ์ด 2: ยอดรวมฐานเงินเดือนทั้งหมด -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ฐานเงินเดือนรวม (100%)</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpi-total-base" class="text-2xl sm:text-3xl font-bold text-slate-800">404,800</span>
+                            <span class="text-xs font-medium text-slate-500">บาท</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>เฉลี่ยต่อคน</span>
+                    <span id="kpi-avg-base" class="font-semibold text-slate-700">18,400 บ.</span>
+                </div>
+            </div>
+
+            <!-- การ์ด 3: เปอร์เซ็นต์เฉลี่ยทั้งทีม -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">เปอร์เซ็นต์เฉลี่ย</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpi-avg-percent" class="text-3xl font-bold text-amber-500">100.0</span>
+                            <span class="text-lg font-bold text-amber-500">%</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                </div>
+                <!-- แถบ Mini Progress -->
+                <div class="mt-3 pt-2">
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div id="kpi-percent-bar" class="bg-amber-400 h-2 rounded-full progress-bar-fill" style="width: 100%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                        <span>0%</span>
+                        <span>50%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ด 4: ยอดรวมเงินที่ได้สุทธิทั้งหมด (ไฮไลท์) -->
+            <div class="bg-gradient-to-br from-teal-600 to-emerald-600 rounded-2xl p-5 shadow-md text-white relative overflow-hidden">
+                <div class="flex justify-between items-start relative z-10">
+                    <div>
+                        <p class="text-xs font-medium text-teal-100 uppercase tracking-wider">ยอดจ่ายสุทธิรวมทั้งหมด</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpi-total-payout" class="text-2xl sm:text-3xl font-bold tracking-tight">404,800.00</span>
+                            <span class="text-xs font-medium text-teal-100">บาท</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-teal-50 relative z-10">
+                    <span>ส่วนต่างจากฐานรวม:</span>
+                    <span id="kpi-diff-amount" class="font-semibold bg-white/15 px-2 py-0.5 rounded-full">0 บ.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 2: แถบกราฟ Infographic เปรียบเทียบงบประมาณ & เครื่องมือจัดการกลุ่ม (Bulk Actions) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4 no-print">
+            <!-- Visual Budget Comparison Bar -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-teal-500 rounded-full inline-block"></span>
+                        <h2 class="text-sm font-semibold text-slate-700">สัดส่วนยอดเงินที่ได้จริง เทียบกับ ฐานเงินเดือนเต็ม (100%)</h2>
+                    </div>
+                    <div class="text-xs font-medium text-slate-500">
+                        คิดเป็น <span id="budget-ratio-text" class="text-teal-700 font-bold text-sm">100.00%</span> ของฐานงบประมาณรวม
+                    </div>
+                </div>
+                <div class="w-full h-5 bg-slate-100 rounded-xl overflow-hidden p-0.5 border border-slate-200/70 relative">
+                    <div id="budget-visual-bar" class="h-full rounded-lg bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-400 progress-bar-fill flex items-center justify-end pr-2 text-[10px] font-bold text-white shadow-sm" style="width: 100%;">
+                        100%
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- แถบควบคุม: ค้นหา + ตั้งค่าเปอร์เซ็นต์ทั้งทีม + รีเซ็ต -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- ช่องค้นหา -->
+                <div class="relative flex-grow max-w-md">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input type="text" id="search-input" placeholder="ค้นหาชื่อ หรือ ชื่อเล่นพนักงาน (เช่น แอน, สายป่าน)..." 
+                        class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-all">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- ตั้งค่าเปอร์เซ็นต์ทุกคนพร้อมกัน (Bulk Set) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-medium text-slate-500 mr-1"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>ตั้งค่าทั้งทีม:</span>
+                    <button onclick="applyBulkPercent(100)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer">100%</button>
+                    <button onclick="applyBulkPercent(80)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition-colors cursor-pointer">80%</button>
+                    <button onclick="applyBulkPercent(75)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition-colors cursor-pointer">75%</button>
+                    <button onclick="applyBulkPercent(50)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors cursor-pointer">50%</button>
+                    
+                    <!-- กรอกเปอร์เซ็นต์กำหนดเองสำหรับทั้งทีม -->
+                    <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+                        <input type="number" id="custom-bulk-input" placeholder="ระบุ %" min="0" max="500" step="any"
+                            class="w-16 px-2 py-1 text-xs text-center bg-white rounded-md focus:outline-none focus:ring-1 focus:ring-teal-500 font-medium">
+                        <button onclick="applyCustomBulk()" class="px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-teal-700 cursor-pointer">
+                            ใช้ค่านี้
+                        </button>
+                    </div>
+
+                    <div class="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+
+                    <!-- ปุ่มรีเซ็ตข้อมูลเริ่มต้น -->
+                    <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer" title="คืนค่าข้อมูลเริ่มต้นตามไฟล์ Excel">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>คืนค่าเริ่มต้น</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 3: ตารางคำนวณเงินเดือนพนักงาน (Infographic Data Table) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-teal-600"></i>
+                    <h3 class="font-semibold text-slate-800 text-base">ตารางคำนวณเงินเดือนรายบุคคล</h3>
+                    <span id="filtered-count-badge" class="text-xs bg-teal-100 text-teal-800 font-semibold px-2.5 py-0.5 rounded-full">22 รายการ</span>
+                </div>
+                <p class="text-xs text-slate-500 no-print">
+                    <i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>คลิกแก้ไข <strong>ชื่อ</strong>, <strong>ฐานเงินเดือน</strong> หรือ <strong>เปอร์เซ็นต์ (%)</strong> ได้ทันที ระบบบันทึกให้อัตโนมัติ
+                </p>
+            </div>
+
+            <!-- ตารางรองรับการเลื่อนแนวนอนบนหน้าจอเล็ก -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3.5 px-4 text-center w-14 font-semibold">ลำดับ</th>
+                            <th class="py-3.5 px-4 min-w-[210px] font-semibold">ชื่อ - นามสกุล (ชื่อเล่น)</th>
+                            <th class="py-3.5 px-4 text-right min-w-[145px] font-semibold">ฐานเงินเดือน (บาท)</th>
+                            <th class="py-3.5 px-4 text-center min-w-[140px] font-semibold">คิดเปอร์เซ็นต์ (%)</th>
+                            <th class="py-3.5 px-4 min-w-[160px] font-semibold hidden md:table-cell">สัดส่วน Infographic</th>
+                            <th class="py-3.5 px-4 text-right min-w-[165px] font-semibold bg-teal-50/60 text-teal-900">จำนวนเงินที่ได้ (บาท)</th>
+                            <th class="py-3.5 px-3 text-center w-16 font-semibold no-print">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employee-table-body" class="divide-y divide-slate-100 text-sm">
+                        <!-- แถวข้อมูลพนักงานจะถูกสร้างด้วย JavaScript -->
+                    </tbody>
+                    <tfoot class="bg-slate-800 text-white font-semibold text-sm">
+                        <tr>
+                            <td colspan="2" class="py-4 px-4 text-right">รวมทั้งหมด (<span id="footer-count">22</span> คน):</td>
+                            <td id="footer-total-base" class="py-4 px-4 text-right font-sarabun text-base">404,800.00</td>
+                            <td id="footer-avg-percent" class="py-4 px-4 text-center text-amber-300">100.0%</td>
+                            <td class="py-4 px-4 hidden md:table-cell">
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div id="footer-progress-bar" class="bg-emerald-400 h-2 rounded-full progress-bar-fill" style="width: 100%"></div>
+                                </div>
+                            </td>
+                            <td id="footer-total-payout" class="py-4 px-4 text-right text-emerald-300 font-sarabun text-lg font-bold">404,800.00</td>
+                            <td class="py-4 px-3 no-print"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- กรณีค้นหาไม่พบ -->
+            <div id="empty-state" class="hidden py-12 px-4 text-center">
+                <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                    <i class="fa-solid fa-user-slash"></i>
+                </div>
+                <h4 class="text-slate-700 font-semibold">ไม่พบรายชื่อพนักงานที่ค้นหา</h4>
+                <p class="text-slate-500 text-sm mt-1">ลองเปลี่ยนคำค้นหา หรือกดปุ่มล้างการค้นหาเพื่อดูรายชื่อทั้งหมด</p>
+                <button onclick="clearSearch()" class="mt-4 px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-medium hover:bg-teal-700 transition-colors cursor-pointer">
+                    แสดงรายชื่อทั้งหมด
+                </button>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 4: Infographic วิเคราะห์ช่วงฐานเงินเดือน (Distribution Chart) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 no-print">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-sm sm:text-base">Infographic สรุปโครงสร้างช่วงฐานเงินเดือนในทีม</h3>
+                        <p class="text-xs text-slate-500">แบ่งตามระดับฐานเงินเดือนของบุคลากรทั้งหมดในระบบ</p>
+                    </div>
+                </div>
+            </div>
+            <div id="salary-distribution-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- สร้างด้วย JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                <span>ข้อมูลทั้งหมดถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณ (Auto-save)</span>
+            </div>
+            <div>
+                ระบบคำนวณเงินเดือนผู้ช่วยสัตวแพทย์ / ผู้ช่วยพยาบาล
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: เพิ่มพนักงานใหม่ -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden transform transition-all animate-fade-in">
+            <div class="bg-gradient-to-r from-teal-700 to-emerald-600 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-plus text-amber-300"></i>
+                    <h3 class="font-semibold text-lg">เพิ่มรายชื่อพนักงานใหม่</h3>
+                </div>
+                <button onclick="closeAddModal()" class="text-white/80 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="add-employee-form" onsubmit="handleAddEmployee(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล (และชื่อเล่น) <span class="text-rose-500">*</span></label>
+                    <input type="text" id="new-emp-name" required placeholder="เช่น สมหญิง ใจดี (หญิง)" 
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">ฐานเงินเดือน (บาท) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="new-emp-salary" required min="0" step="any" placeholder="เช่น 16000" 
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">เปอร์เซ็นต์เริ่มต้น (%) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="new-emp-percent" required min="0" max="500" step="any" value="100" 
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                </div>
+
+                <!-- แสดงตัวอย่างยอดคำนวณก่อนบันทึก -->
+                <div class="bg-teal-50 border border-teal-100 rounded-xl p-3.5 flex items-center justify-between">
+                    <span class="text-xs font-medium text-teal-800">ยอดเงินที่จะได้รับเบื้องต้น:</span>
+                    <span id="modal-preview-amount" class="text-lg font-bold text-teal-700">0.00 บาท</span>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 shadow-sm transition-colors cursor-pointer">
+                        <i class="fa-solid fa-check mr-1.5"></i>บันทึกพนักงาน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: ยืนยันการลบพนักงาน -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">ยืนยันการลบรายชื่อ?</h3>
+                <p class="text-sm text-slate-500 mt-1">คุณต้องการลบ <span id="delete-target-name" class="font-semibold text-slate-800"></span> ออกจากรายการคำนวณใช่หรือไม่?</p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer">
+                    ลบรายชื่อ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">คืนค่าข้อมูลเริ่มต้น?</h3>
+                <p class="text-sm text-slate-500 mt-1">ระบบจะกู้คืนรายชื่อพนักงานทั้ง 22 คน และฐานเงินเดือนตามไฟล์ Excel เดิม (ตั้งค่าเริ่มต้นที่ 100%)</p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button onclick="confirmResetData()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 transition-colors cursor-pointer">
+                    ยืนยันคืนค่า
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลเริ่มต้นจากไฟล์ Excel (หมวดหมู่: ผู้ช่วยสัตวแพทย์ / ผู้ช่วยพยาบาล)
+        const INITIAL_EMPLOYEES = [
+            { id: 1, name: "อลิษา พรรณา (แอน)", baseSalary: 24300, percent: 100 },
+            { id: 2, name: "ปภสร สิงหคะเชนทร์ (สายป่าน)", baseSalary: 18000, percent: 100 },
+            { id: 3, name: "อุไร บุญใหญ่ (อุ๊)", baseSalary: 22700, percent: 100 },
+            { id: 4, name: "จิตรทิวา จงรักษ์ (นัท)", baseSalary: 21700, percent: 100 },
+            { id: 5, name: "ภัทราภรณ์ แฝงจันอัด (นุ่น)", baseSalary: 23300, percent: 100 },
+            { id: 6, name: "อำพร สุวรรณกูฏ (แปร)", baseSalary: 21100, percent: 100 },
+            { id: 7, name: "จักรพงษ์ พูลเมือง (เอก)", baseSalary: 19400, percent: 100 },
+            { id: 8, name: "สุพัตรา เด็นเก (นีย์)", baseSalary: 19800, percent: 100 },
+            { id: 9, name: "อาธรณ์ นามมูลตรี (ต่อ)", baseSalary: 19700, percent: 100 },
+            { id: 10, name: "สายยนต์ ความสวัสดิ์ (โน)", baseSalary: 18500, percent: 100 },
+            { id: 11, name: "พรรณิภา มะณีสาร (พลอย)", baseSalary: 20800, percent: 100 },
+            { id: 12, name: "กมลชนก ตันป้อ (บี)", baseSalary: 18500, percent: 100 },
+            { id: 13, name: "กุ๊กกี้ (กี้)", baseSalary: 15000, percent: 100 },
+            { id: 14, name: "นัฐฐา ยอดสมใจ (เนย)", baseSalary: 16000, percent: 100 },
+            { id: 15, name: "อรรถพงษ์ ใหม่วงค์ (โล)", baseSalary: 16000, percent: 100 },
+            { id: 16, name: "พีระพงค์ อุตโร (ก็อต)", baseSalary: 16000, percent: 100 },
+            { id: 17, name: "สิรรมย์ จอนแจ้งจันทร์ (สุ)", baseSalary: 16000, percent: 100 },
+            { id: 18, name: "อรณิชา แก้วเทพ (นิทาน)", baseSalary: 16000, percent: 100 },
+            { id: 19, name: "ญานิกานต์ บุญทอง (หยก)", baseSalary: 14000, percent: 100 },
+            { id: 20, name: "พลอยไพลิน บัวลา (แบมแบม)", baseSalary: 16000, percent: 100 },
+            { id: 21, name: "เพ็ญยุภา พงษ์สุทธิ์ (ป๋อมแป๋ม)", baseSalary: 16000, percent: 100 },
+            { id: 22, name: "นัธทวัฒน์ วิริยะชัยณรงค์ (ไม้)", baseSalary: 15000, percent: 100 }
+        ];
+
+        const STORAGE_KEY = 'vet_nurse_salary_calc_v1';
+        let employees = [];
+        let searchQuery = '';
+        let deleteTargetId = null;
+
+        // ฟังก์ชันจัดรูปแบบตัวเลขมีลูกน้ำและทศนิยม
+        function formatCurrency(num, decimals = 2) {
+            if (isNaN(num) || num === null) return '0.00';
+            return Number(num).toLocaleString('th-TH', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // โหลดข้อมูลจาก localStorage หรือใช้ค่าเริ่มต้น
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        employees = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading from localStorage:', e);
+            }
+            employees = JSON.parse(JSON.stringify(INITIAL_EMPLOYEES));
+        }
+
+        // บันทึกข้อมูลลง localStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+            }
+        }
+
+        // แสดง Toast แจ้งเตือนมุมขวาล่าง
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColors = {
+                success: 'bg-slate-800 text-white border-l-4 border-emerald-400',
+                warning: 'bg-slate-800 text-white border-l-4 border-amber-400',
+                danger: 'bg-slate-800 text-white border-l-4 border-rose-400'
+            };
+
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
+                warning: '<i class="fa-solid fa-circle-exclamation text-amber-400"></i>',
+                danger: '<i class="fa-solid fa-trash-can text-rose-400"></i>'
+            };
+
+            toast.className = `${bgColors[type] || bgColors.success} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `${icons[type] || icons.success}<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // คำนวณสีของ Progress Bar ตามเปอร์เซ็นต์
+        function getProgressColor(percent) {
+            if (percent >= 100) return 'bg-emerald-500';
+            if (percent >= 80) return 'bg-teal-500';
+            if (percent >= 50) return 'bg-amber-400';
+            return 'bg-rose-400';
+        }
+
+        // ดึงชื่อย่อสำหรับ Avatar วงกลม
+        function getAvatarInitial(name) {
+            const clean = name.trim();
+            // หาชื่อเล่นในวงเล็บถ้ามี
+            const match = clean.match(/\(([^)]+)\)/);
+            if (match && match[1]) {
+                return match[1].charAt(0);
+            }
+            return clean.charAt(0) || '?';
+        }
+
+        // สีพื้นหลัง Avatar หมุนเวียนตามลำดับ
+        const AVATAR_COLORS = [
+            'bg-teal-100 text-teal-700',
+            'bg-sky-100 text-sky-700',
+            'bg-indigo-100 text-indigo-700',
+            'bg-emerald-100 text-emerald-700',
+            'bg-amber-100 text-amber-700',
+            'bg-purple-100 text-purple-700'
+        ];
+
+        // อัปเดตการ์ด KPI และยอดรวมทั้งหมดแบบเรียลไทม์
+        function updateSummaryKPIs() {
+            const totalStaff = employees.length;
+            let totalBase = 0;
+            let totalPayout = 0;
+            let sumPercent = 0;
+
+            employees.forEach(emp => {
+                const base = parseFloat(emp.baseSalary) || 0;
+                const pct = parseFloat(emp.percent) || 0;
+                totalBase += base;
+                totalPayout += (base * pct) / 100;
+                sumPercent += pct;
+            });
+
+            const avgBase = totalStaff > 0 ? totalBase / totalStaff : 0;
+            const avgPercent = totalStaff > 0 ? sumPercent / totalStaff : 0;
+            const budgetRatio = totalBase > 0 ? (totalPayout / totalBase) * 100 : 0;
+            const diffAmount = totalPayout - totalBase;
+
+            // อัปเดต KPI Cards
+            document.getElementById('kpi-total-staff').textContent = totalStaff;
+            document.getElementById('kpi-total-base').textContent = formatCurrency(totalBase, 0);
+            document.getElementById('kpi-avg-base').textContent = `${formatCurrency(avgBase, 0)} บ.`;
+            document.getElementById('kpi-avg-percent').textContent = avgPercent.toFixed(1);
+            
+            const clampedAvgPct = Math.min(Math.max(avgPercent, 0), 100);
+            document.getElementById('kpi-percent-bar').style.width = `${clampedAvgPct}%`;
+
+            document.getElementById('kpi-total-payout').textContent = formatCurrency(totalPayout, 2);
+            
+            const diffEl = document.getElementById('kpi-diff-amount');
+            if (diffAmount === 0) {
+                diffEl.textContent = 'เท่ากับฐานรวม (0 บ.)';
+            } else if (diffAmount < 0) {
+                diffEl.textContent = `ประหยัด ${formatCurrency(Math.abs(diffAmount), 0)} บ.`;
+            } else {
+                diffEl.textContent = `เพิ่ม +${formatCurrency(diffAmount, 0)} บ.`;
+            }
+
+            // อัปเดตแถบ Budget Visual Bar
+            document.getElementById('budget-ratio-text').textContent = `${budgetRatio.toFixed(2)}%`;
+            const visualBar = document.getElementById('budget-visual-bar');
+            const clampedRatio = Math.min(Math.max(budgetRatio, 0), 100);
+            visualBar.style.width = `${clampedRatio}%`;
+            visualBar.textContent = budgetRatio >= 12 ? `${budgetRatio.toFixed(1)}%` : '';
+
+            // อัปเดต Footer ของตาราง (เฉพาะรายการที่แสดงหรือทั้งหมด)
+            updateTableFooter();
+            renderDistributionChart();
+        }
+
+        // อัปเดตส่วนท้ายตารางตามรายการที่กรองอยู่
+        function updateTableFooter() {
+            const filtered = getFilteredEmployees();
+            let fBase = 0;
+            let fPayout = 0;
+            let fPctSum = 0;
+
+            filtered.forEach(emp => {
+                const b = parseFloat(emp.baseSalary) || 0;
+                const p = parseFloat(emp.percent) || 0;
+                fBase += b;
+                fPayout += (b * p) / 100;
+                fPctSum += p;
+            });
+
+            const fAvgPct = filtered.length > 0 ? fPctSum / filtered.length : 0;
+            const fRatio = fBase > 0 ? (fPayout / fBase) * 100 : 0;
+
+            document.getElementById('footer-count').textContent = filtered.length;
+            document.getElementById('footer-total-base').textContent = formatCurrency(fBase, 2);
+            document.getElementById('footer-avg-percent').textContent = `${fAvgPct.toFixed(1)}%`;
+            document.getElementById('footer-total-payout').textContent = formatCurrency(fPayout, 2);
+            document.getElementById('footer-progress-bar').style.width = `${Math.min(Math.max(fRatio, 0), 100)}%`;
+            document.getElementById('filtered-count-badge').textContent = `${filtered.length} รายการ`;
+        }
+
+        // กรองรายชื่อพนักงานตามคำค้นหา
+        function getFilteredEmployees() {
+            if (!searchQuery.trim()) return employees;
+            const q = searchQuery.trim().toLowerCase();
+            return employees.filter(emp => emp.name.toLowerCase().includes(q));
+        }
+
+        // สร้างตารางพนักงานทั้งหมด
+        function renderTable() {
+            const tbody = document.getElementById('employee-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredEmployees();
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach((emp, index) => {
+                const base = parseFloat(emp.baseSalary) || 0;
+                const pct = parseFloat(emp.percent) || 0;
+                const earned = (base * pct) / 100;
+                const clampedPct = Math.min(Math.max(pct, 0), 100);
+                const progressColor = getProgressColor(pct);
+                const avatarColor = AVATAR_COLORS[index % AVATAR_COLORS.length];
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-teal-50/30 transition-colors group';
+                tr.dataset.id = emp.id;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-medium text-slate-400">
+                        ${index + 1}
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full ${avatarColor} flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                                ${getAvatarInitial(emp.name)}
+                            </div>
+                            <input type="text" value="${escapeHtml(emp.name)}" 
+                                onchange="updateEmployeeField(${emp.id}, 'name', this.value)"
+                                aria-label="ชื่อพนักงาน"
+                                class="w-full bg-transparent hover:bg-white focus:bg-white px-2 py-1 rounded-lg border border-transparent hover:border-slate-200 focus:border-teal-500 focus:outline-none font-medium text-slate-800 transition-all">
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="relative inline-flex items-center justify-end w-full">
+                            <input type="number" value="${emp.baseSalary}" min="0" step="any"
+                                oninput="handleLiveInput(${emp.id}, 'baseSalary', this.value)"
+                                onchange="finalizeNumberInput(${emp.id}, 'baseSalary', this)"
+                                aria-label="ฐานเงินเดือน"
+                                class="w-28 text-right font-sarabun font-semibold text-slate-700 bg-slate-50 hover:bg-white focus:bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none transition-all">
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <div class="inline-flex items-center justify-center bg-amber-50/70 border border-amber-200/80 rounded-xl px-2 py-1 focus-within:ring-2 focus-within:ring-teal-500 focus-within:bg-white focus-within:border-teal-500 transition-all">
+                            <input type="number" value="${emp.percent}" min="0" max="500" step="any"
+                                oninput="handleLiveInput(${emp.id}, 'percent', this.value)"
+                                onchange="finalizeNumberInput(${emp.id}, 'percent', this)"
+                                aria-label="เปอร์เซ็นต์"
+                                class="w-14 text-center font-bold text-teal-800 bg-transparent focus:outline-none text-sm">
+                            <span class="text-xs font-semibold text-slate-500 ml-0.5 select-none">%</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 hidden md:table-cell">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200/60">
+                                <div id="row-bar-${emp.id}" class="${progressColor} h-2.5 rounded-full progress-bar-fill" style="width: ${clampedPct}%"></div>
+                            </div>
+                            <span id="row-pct-label-${emp.id}" class="text-[11px] font-medium text-slate-400 w-9 text-right">${Math.round(pct)}%</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-right bg-teal-50/30 group-hover:bg-teal-50/60 transition-colors">
+                        <span id="row-earned-${emp.id}" class="font-sarabun font-bold text-base text-teal-700">
+                            ${formatCurrency(earned, 2)}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-center no-print">
+                        <button onclick="openDeleteModal(${emp.id})" 
+                            class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center transition-colors cursor-pointer" 
+                            title="ลบรายชื่อพนักงาน">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateSummaryKPIs();
+        }
+
+        // อัปเดตค่าแบบเรียลไทม์ขณะพิมพ์ตัวเลขโดยไม่ทำลาย focus ของช่อง input
+        function handleLiveInput(id, field, rawValue) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+
+            const numVal = rawValue === '' ? 0 : parseFloat(rawValue);
+            emp[field] = isNaN(numVal) ? 0 : numVal;
+
+            const base = parseFloat(emp.baseSalary) || 0;
+            const pct = parseFloat(emp.percent) || 0;
+            const earned = (base * pct) / 100;
+
+            // อัปเดตเฉพาะช่องจำนวนเงินที่ได้ และแถบ Progress ของแถวนั้นทันที
+            const earnedEl = document.getElementById(`row-earned-${id}`);
+            if (earnedEl) {
+                earnedEl.textContent = formatCurrency(earned, 2);
+            }
+
+            const barEl = document.getElementById(`row-bar-${id}`);
+            const labelEl = document.getElementById(`row-pct-label-${id}`);
+            if (barEl) {
+                const clampedPct = Math.min(Math.max(pct, 0), 100);
+                barEl.style.width = `${clampedPct}%`;
+                barEl.className = `${getProgressColor(pct)} h-2.5 rounded-full progress-bar-fill`;
+            }
+            if (labelEl) {
+                labelEl.textContent = `${Math.round(pct)}%`;
+            }
+
+            saveData();
+            updateSummaryKPIs();
+        }
+
+        // จัดรูปแบบค่าเมื่อพิมพ์เสร็จ (blur/change)
+        function finalizeNumberInput(id, field, inputEl) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            if (inputEl.value === '' || isNaN(parseFloat(inputEl.value))) {
+                emp[field] = 0;
+                inputEl.value = 0;
+                handleLiveInput(id, field, 0);
+            }
+        }
+
+        // อัปเดตชื่อพนักงาน
+        function updateEmployeeField(id, field, value) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            const trimmed = value.trim();
+            if (trimmed) {
+                emp[field] = trimmed;
+                saveData();
+                renderTable();
+                showToast('อัปเดตข้อมูลเรียบร้อยแล้ว');
+            } else {
+                renderTable(); // คืนค่าเดิมถ้าลบจนว่าง
+            }
+        }
+
+        // ตั้งค่าเปอร์เซ็นต์ทุกคนพร้อมกัน (Bulk Set)
+        function applyBulkPercent(percentValue) {
+            const pct = parseFloat(percentValue);
+            if (isNaN(pct) || pct < 0) return;
+
+            employees.forEach(emp => {
+                emp.percent = pct;
+            });
+
+            saveData();
+            renderTable();
+            showToast(`ตั้งค่าทุกคนเป็น ${pct}% เรียบร้อยแล้ว`);
+        }
+
+        function applyCustomBulk() {
+            const input = document.getElementById('custom-bulk-input');
+            const val = parseFloat(input.value);
+            if (isNaN(val) || val < 0) {
+                showToast('กรุณาระบุตัวเลขเปอร์เซ็นต์ที่ถูกต้อง', 'warning');
+                input.focus();
+                return;
+            }
+            applyBulkPercent(val);
+            input.value = '';
+        }
+
+        // กราฟ Infographic สรุปช่วงฐานเงินเดือน
+        function renderDistributionChart() {
+            const container = document.getElementById('salary-distribution-container');
+            const total = employees.length || 1;
+
+            const tier1 = employees.filter(e => e.baseSalary < 17000); // ต่ำกว่า 17,000
+            const tier2 = employees.filter(e => e.baseSalary >= 17000 && e.baseSalary < 20000); // 17,000 - 19,999
+            const tier3 = employees.filter(e => e.baseSalary >= 20000); // 20,000 ขึ้นไป
+
+            const tiers = [
+                {
+                    title: 'ระดับเริ่มต้น (ต่ำกว่า 17,000 บ.)',
+                    count: tier1.length,
+                    pct: ((tier1.length / total) * 100).toFixed(0),
+                    color: 'bg-sky-500',
+                    bgLight: 'bg-sky-50 border-sky-100',
+                    textCol: 'text-sky-700'
+                },
+                {
+                    title: 'ระดับกลาง (17,000 - 19,999 บ.)',
+                    count: tier2.length,
+                    pct: ((tier2.length / total) * 100).toFixed(0),
+                    color: 'bg-teal-500',
+                    bgLight: 'bg-teal-50 border-teal-100',
+                    textCol: 'text-teal-700'
+                },
+                {
+                    title: 'ระดับอาวุโส (20,000 บ. ขึ้นไป)',
+                    count: tier3.length,
+                    pct: ((tier3.length / total) * 100).toFixed(0),
+                    color: 'bg-indigo-500',
+                    bgLight: 'bg-indigo-50 border-indigo-100',
+                    textCol: 'text-indigo-700'
+                }
+            ];
+
+            container.innerHTML = tiers.map(t => `
+                <div class="p-4 rounded-xl border ${t.bgLight} flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-semibold ${t.textCol}">${t.title}</span>
+                        <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full shadow-xs ${t.textCol}">${t.pct}%</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5 my-1">
+                        <span class="text-2xl font-bold text-slate-800">${t.count}</span>
+                        <span class="text-xs text-slate-500">คน</span>
+                    </div>
+                    <div class="w-full bg-white rounded-full h-2 mt-2 overflow-hidden">
+                        <div class="${t.color} h-2 rounded-full transition-all duration-500" style="width: ${t.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ระบบค้นหา
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            searchQuery = e.target.value;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderTable();
+        });
+
+        function clearSearch() {
+            searchQuery = '';
+            const input = document.getElementById('search-input');
+            input.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderTable();
+        }
+
+        // Modal เพิ่มพนักงาน
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            document.getElementById('add-employee-form').reset();
+            document.getElementById('new-emp-percent').value = 100;
+            document.getElementById('modal-preview-amount').textContent = '0.00 บาท';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('new-emp-name').focus(), 100);
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // คำนวณตัวอย่างใน Modal เพิ่มพนักงาน
+        function updateModalPreview() {
+            const s = parseFloat(document.getElementById('new-emp-salary').value) || 0;
+            const p = parseFloat(document.getElementById('new-emp-percent').value) || 0;
+            const total = (s * p) / 100;
+            document.getElementById('modal-preview-amount').textContent = `${formatCurrency(total, 2)} บาท`;
+        }
+
+        document.getElementById('new-emp-salary').addEventListener('input', updateModalPreview);
+        document.getElementById('new-emp-percent').addEventListener('input', updateModalPreview);
+
+        function handleAddEmployee(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-emp-name').value.trim();
+            const salaryInput = parseFloat(document.getElementById('new-emp-salary').value) || 0;
+            const percentInput = parseFloat(document.getElementById('new-emp-percent').value) || 0;
+
+            if (!nameInput) return;
+
+            const maxId = employees.reduce((max, item) => Math.max(max, item.id), 0);
+            employees.push({
+                id: maxId + 1,
+                name: nameInput,
+                baseSalary: salaryInput,
+                percent: percentInput
+            });
+
+            saveData();
+            closeAddModal();
+            renderTable();
+            showToast(`เพิ่ม "${nameInput}" เรียบร้อยแล้ว`);
+        }
+
+        // Modal ลบพนักงาน
+        function openDeleteModal(id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            deleteTargetId = id;
+            document.getElementById('delete-target-name').textContent = emp.name;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', function() {
+            if (deleteTargetId !== null) {
+                const target = employees.find(e => e.id === deleteTargetId);
+                employees = employees.filter(e => e.id !== deleteTargetId);
+                saveData();
+                closeDeleteModal();
+                renderTable();
+                showToast(`ลบ "${target ? target.name : 'พนักงาน'}" ออกจากรายการแล้ว`, 'danger');
+            }
+        });
+
+        // Modal รีเซ็ตข้อมูล
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            employees = JSON.parse(JSON.stringify(INITIAL_EMPLOYEES));
+            saveData();
+            clearSearch();
+            closeResetModal();
+            renderTable();
+            showToast('คืนค่าข้อมูลเริ่มต้นตามไฟล์ Excel เรียบร้อยแล้ว', 'warning');
+        }
+
+        // Export เป็นไฟล์ CSV (รองรับภาษาไทยใน Excel ด้วย BOM)
+        function exportToCSV() {
+            let csvContent = '\uFEFF'; // UTF-8 BOM สำหรับเปิดใน Excel ภาษาไทยไม่เพี้ยน
+            csvContent += 'ลำดับ,ชื่อ-นามสกุล (ชื่อเล่น),ฐานเงินเดือน (บาท),เปอร์เซ็นต์ที่คิด (%),จำนวนเงินที่ได้ (บาท)\n';
+
+            let totalBase = 0;
+            let totalEarned = 0;
+
+            employees.forEach((emp, idx) => {
+                const base = parseFloat(emp.baseSalary) || 0;
+                const pct = parseFloat(emp.percent) || 0;
+                const earned = (base * pct) / 100;
+                totalBase += base;
+                totalEarned += earned;
+
+                const safeName = `"${emp.name.replace(/"/g, '""')}"`;
+                csvContent += `${idx + 1},${safeName},${base.toFixed(2)},${pct},${earned.toFixed(2)}\n`;
+            });
+
+            csvContent += `,"รวมทั้งหมด (${employees.length} คน)",${totalBase.toFixed(2)},,${totalEarned.toFixed(2)}\n`;
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `คำนวณเงินเดือน_ผู้ช่วยสัตวแพทย์_${today}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว');
+        }
+
+        // ป้องกัน XSS เมื่อแสดงชื่อพนักงานใน HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // ปิด Modal เมื่อคลิกพื้นหลังด้านนอก
+        window.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('add-modal')) closeAddModal();
+            if (e.target === document.getElementById('delete-modal')) closeDeleteModal();
+            if (e.target === document.getElementById('reset-modal')) closeResetModal();
+        });
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderTable();
+        });
+    </script>
+</body>
+</html>
