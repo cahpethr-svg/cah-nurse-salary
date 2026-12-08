@@ -240,8 +240,8 @@
                     </div>
                 </div>
                 <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-teal-50 relative z-10">
-                    <span>ส่วนต่างจากฐานรวม:</span>
-                    <span id="kpi-diff-amount" class="font-semibold bg-white/15 px-2 py-0.5 rounded-full">0 บ.</span>
+                    <span>รวมเบี้ยขยันทั้งทีม:</span>
+                    <span id="kpi-total-diligence" class="font-semibold bg-white/15 px-2 py-0.5 rounded-full">+0.00 บ.</span>
                 </div>
             </div>
         </section>
@@ -319,7 +319,7 @@
                     <span id="filtered-count-badge" class="text-xs bg-teal-100 text-teal-800 font-semibold px-2.5 py-0.5 rounded-full">22 รายการ</span>
                 </div>
                 <p class="text-xs text-slate-500 no-print">
-                    <i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>คลิกแก้ไข <strong>ชื่อ</strong>, <strong>ฐานเงินเดือน</strong> หรือ <strong>เปอร์เซ็นต์ (%)</strong> ได้ทันที ระบบบันทึกให้อัตโนมัติ
+                    <i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>คลิกแก้ไข <strong>ชื่อ</strong>, <strong>ฐานเงินเดือน</strong>, <strong>เปอร์เซ็นต์ (%)</strong> หรือ <strong>เบี้ยขยัน</strong> ได้ทันที ระบบบันทึกให้อัตโนมัติ
                 </p>
             </div>
 
@@ -329,12 +329,14 @@
                     <thead>
                         <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                             <th class="py-3.5 px-4 text-center w-14 font-semibold">ลำดับ</th>
-                            <th class="py-3.5 px-4 min-w-[210px] font-semibold">ชื่อ - นามสกุล (ชื่อเล่น)</th>
-                            <th class="py-3.5 px-4 text-right min-w-[145px] font-semibold">ฐานเงินเดือน (บาท)</th>
-                            <th class="py-3.5 px-4 text-center min-w-[140px] font-semibold">คิดเปอร์เซ็นต์ (%)</th>
-                            <th class="py-3.5 px-4 min-w-[160px] font-semibold hidden md:table-cell">สัดส่วน Infographic</th>
-                            <th class="py-3.5 px-4 text-right min-w-[165px] font-semibold bg-teal-50/60 text-teal-900">จำนวนเงินที่ได้ (บาท)</th>
-                            <th class="py-3.5 px-3 text-center w-16 font-semibold no-print">จัดการ</th>
+                            <th class="py-3.5 px-4 min-w-[200px] font-semibold">ชื่อ - นามสกุล (ชื่อเล่น)</th>
+                            <th class="py-3.5 px-4 text-right min-w-[135px] font-semibold">ฐานเงินเดือน (บาท)</th>
+                            <th class="py-3.5 px-4 text-center min-w-[130px] font-semibold">คิดเปอร์เซ็นต์ (%)</th>
+                            <th class="py-3.5 px-4 min-w-[140px] font-semibold hidden xl:table-cell">สัดส่วน Infographic</th>
+                            <th class="py-3.5 px-4 text-right min-w-[145px] font-semibold bg-slate-50/80 text-slate-700">จำนวนเงินที่ได้ (บาท)</th>
+                            <th class="py-3.5 px-4 text-right min-w-[135px] font-semibold bg-amber-50/60 text-amber-900">เบี้ยขยัน (บาท)</th>
+                            <th class="py-3.5 px-4 text-right min-w-[155px] font-semibold bg-teal-50/70 text-teal-900">ยอดสุทธิ (บาท)</th>
+                            <th class="py-3.5 px-3 text-center w-14 font-semibold no-print">จัดการ</th>
                         </tr>
                     </thead>
                     <tbody id="employee-table-body" class="divide-y divide-slate-100 text-sm">
@@ -343,14 +345,16 @@
                     <tfoot class="bg-slate-800 text-white font-semibold text-sm">
                         <tr>
                             <td colspan="2" class="py-4 px-4 text-right">รวมทั้งหมด (<span id="footer-count">22</span> คน):</td>
-                            <td id="footer-total-base" class="py-4 px-4 text-right font-sarabun text-base">404,800.00</td>
+                            <td id="footer-total-base" class="py-4 px-4 text-right font-sarabun text-base">403,800.00</td>
                             <td id="footer-avg-percent" class="py-4 px-4 text-center text-amber-300">100.0%</td>
-                            <td class="py-4 px-4 hidden md:table-cell">
+                            <td class="py-4 px-4 hidden xl:table-cell">
                                 <div class="w-full bg-slate-700 rounded-full h-2">
                                     <div id="footer-progress-bar" class="bg-emerald-400 h-2 rounded-full progress-bar-fill" style="width: 100%"></div>
                                 </div>
                             </td>
-                            <td id="footer-total-payout" class="py-4 px-4 text-right text-emerald-300 font-sarabun text-lg font-bold">404,800.00</td>
+                            <td id="footer-total-earned" class="py-4 px-4 text-right text-sky-200 font-sarabun text-base">403,800.00</td>
+                            <td id="footer-total-diligence" class="py-4 px-4 text-right text-amber-300 font-sarabun text-base">0.00</td>
+                            <td id="footer-total-payout" class="py-4 px-4 text-right text-emerald-300 font-sarabun text-lg font-bold">403,800.00</td>
                             <td class="py-4 px-3 no-print"></td>
                         </tr>
                     </tfoot>
@@ -436,9 +440,15 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">เบี้ยขยันเริ่มต้น (บาท)</label>
+                    <input type="number" id="new-emp-diligence" min="0" step="any" value="0" placeholder="เช่น 500" 
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                </div>
+
                 <!-- แสดงตัวอย่างยอดคำนวณก่อนบันทึก -->
                 <div class="bg-teal-50 border border-teal-100 rounded-xl p-3.5 flex items-center justify-between">
-                    <span class="text-xs font-medium text-teal-800">ยอดเงินที่จะได้รับเบื้องต้น:</span>
+                    <span class="text-xs font-medium text-teal-800">ยอดสุทธิที่จะได้รับเบื้องต้น:</span>
                     <span id="modal-preview-amount" class="text-lg font-bold text-teal-700">0.00 บาท</span>
                 </div>
 
@@ -499,31 +509,31 @@
     <script>
         // ข้อมูลเริ่มต้นจากไฟล์ Excel (หมวดหมู่: ผู้ช่วยสัตวแพทย์ / ผู้ช่วยพยาบาล)
         const INITIAL_EMPLOYEES = [
-            { id: 1, name: "อลิษา พรรณา (แอน)", baseSalary: 24300, percent: 100 },
-            { id: 2, name: "ปภสร สิงหคะเชนทร์ (สายป่าน)", baseSalary: 18000, percent: 100 },
-            { id: 3, name: "อุไร บุญใหญ่ (อุ๊)", baseSalary: 22700, percent: 100 },
-            { id: 4, name: "จิตรทิวา จงรักษ์ (นัท)", baseSalary: 21700, percent: 100 },
-            { id: 5, name: "ภัทราภรณ์ แฝงจันอัด (นุ่น)", baseSalary: 23300, percent: 100 },
-            { id: 6, name: "อำพร สุวรรณกูฏ (แปร)", baseSalary: 21100, percent: 100 },
-            { id: 7, name: "จักรพงษ์ พูลเมือง (เอก)", baseSalary: 19400, percent: 100 },
-            { id: 8, name: "สุพัตรา เด็นเก (นีย์)", baseSalary: 19800, percent: 100 },
-            { id: 9, name: "อาธรณ์ นามมูลตรี (ต่อ)", baseSalary: 19700, percent: 100 },
-            { id: 10, name: "สายยนต์ ความสวัสดิ์ (โน)", baseSalary: 18500, percent: 100 },
-            { id: 11, name: "พรรณิภา มะณีสาร (พลอย)", baseSalary: 20800, percent: 100 },
-            { id: 12, name: "กมลชนก ตันป้อ (บี)", baseSalary: 18500, percent: 100 },
-            { id: 13, name: "กุ๊กกี้ (กี้)", baseSalary: 15000, percent: 100 },
-            { id: 14, name: "นัฐฐา ยอดสมใจ (เนย)", baseSalary: 16000, percent: 100 },
-            { id: 15, name: "อรรถพงษ์ ใหม่วงค์ (โล)", baseSalary: 16000, percent: 100 },
-            { id: 16, name: "พีระพงค์ อุตโร (ก็อต)", baseSalary: 16000, percent: 100 },
-            { id: 17, name: "สิรรมย์ จอนแจ้งจันทร์ (สุ)", baseSalary: 16000, percent: 100 },
-            { id: 18, name: "อรณิชา แก้วเทพ (นิทาน)", baseSalary: 16000, percent: 100 },
-            { id: 19, name: "ญานิกานต์ บุญทอง (หยก)", baseSalary: 14000, percent: 100 },
-            { id: 20, name: "พลอยไพลิน บัวลา (แบมแบม)", baseSalary: 16000, percent: 100 },
-            { id: 21, name: "เพ็ญยุภา พงษ์สุทธิ์ (ป๋อมแป๋ม)", baseSalary: 16000, percent: 100 },
-            { id: 22, name: "นัธทวัฒน์ วิริยะชัยณรงค์ (ไม้)", baseSalary: 15000, percent: 100 }
+            { id: 1, name: "อลิษา พรรณา (แอน)", baseSalary: 24300, percent: 100, diligence: 0 },
+            { id: 2, name: "ปภสร สิงหคะเชนทร์ (สายป่าน)", baseSalary: 18000, percent: 100, diligence: 0 },
+            { id: 3, name: "อุไร บุญใหญ่ (อุ๊)", baseSalary: 22700, percent: 100, diligence: 0 },
+            { id: 4, name: "จิตรทิวา จงรักษ์ (นัท)", baseSalary: 21700, percent: 100, diligence: 0 },
+            { id: 5, name: "ภัทราภรณ์ แฝงจันอัด (นุ่น)", baseSalary: 23300, percent: 100, diligence: 0 },
+            { id: 6, name: "อำพร สุวรรณกูฏ (แปร)", baseSalary: 21100, percent: 100, diligence: 0 },
+            { id: 7, name: "จักรพงษ์ พูลเมือง (เอก)", baseSalary: 19400, percent: 100, diligence: 0 },
+            { id: 8, name: "สุพัตรา เด็นเก (นีย์)", baseSalary: 19800, percent: 100, diligence: 0 },
+            { id: 9, name: "อาธรณ์ นามมูลตรี (ต่อ)", baseSalary: 19700, percent: 100, diligence: 0 },
+            { id: 10, name: "สายยนต์ ความสวัสดิ์ (โน)", baseSalary: 18500, percent: 100, diligence: 0 },
+            { id: 11, name: "พรรณิภา มะณีสาร (พลอย)", baseSalary: 20800, percent: 100, diligence: 0 },
+            { id: 12, name: "กมลชนก ตันป้อ (บี)", baseSalary: 18500, percent: 100, diligence: 0 },
+            { id: 13, name: "กุ๊กกี้ (กี้)", baseSalary: 15000, percent: 100, diligence: 0 },
+            { id: 14, name: "นัฐฐา ยอดสมใจ (เนย)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 15, name: "อรรถพงษ์ ใหม่วงค์ (โล)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 16, name: "พีระพงค์ อุตโร (ก็อต)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 17, name: "สิรรมย์ จอนแจ้งจันทร์ (สุ)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 18, name: "อรณิชา แก้วเทพ (นิทาน)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 19, name: "ญานิกานต์ บุญทอง (หยก)", baseSalary: 14000, percent: 100, diligence: 0 },
+            { id: 20, name: "พลอยไพลิน บัวลา (แบมแบม)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 21, name: "เพ็ญยุภา พงษ์สุทธิ์ (ป๋อมแป๋ม)", baseSalary: 16000, percent: 100, diligence: 0 },
+            { id: 22, name: "นัธทวัฒน์ วิริยะชัยณรงค์ (ไม้)", baseSalary: 15000, percent: 100, diligence: 0 }
         ];
 
-        const STORAGE_KEY = 'vet_nurse_salary_calc_v1';
+        const STORAGE_KEY = 'vet_nurse_salary_calc_v2';
         let employees = [];
         let searchQuery = '';
         let deleteTargetId = null;
@@ -540,11 +550,14 @@
         // โหลดข้อมูลจาก localStorage หรือใช้ค่าเริ่มต้น
         function loadData() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('vet_nurse_salary_calc_v1');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed) && parsed.length > 0) {
-                        employees = parsed;
+                        employees = parsed.map(emp => ({
+                            ...emp,
+                            diligence: parseFloat(emp.diligence) || 0
+                        }));
                         return;
                     }
                 }
@@ -629,21 +642,27 @@
         function updateSummaryKPIs() {
             const totalStaff = employees.length;
             let totalBase = 0;
-            let totalPayout = 0;
+            let totalEarnedFromPct = 0;
+            let totalDiligence = 0;
+            let totalNetPayout = 0;
             let sumPercent = 0;
 
             employees.forEach(emp => {
                 const base = parseFloat(emp.baseSalary) || 0;
                 const pct = parseFloat(emp.percent) || 0;
+                const dil = parseFloat(emp.diligence) || 0;
+                const earned = (base * pct) / 100;
+
                 totalBase += base;
-                totalPayout += (base * pct) / 100;
+                totalEarnedFromPct += earned;
+                totalDiligence += dil;
+                totalNetPayout += (earned + dil);
                 sumPercent += pct;
             });
 
             const avgBase = totalStaff > 0 ? totalBase / totalStaff : 0;
             const avgPercent = totalStaff > 0 ? sumPercent / totalStaff : 0;
-            const budgetRatio = totalBase > 0 ? (totalPayout / totalBase) * 100 : 0;
-            const diffAmount = totalPayout - totalBase;
+            const budgetRatio = totalBase > 0 ? (totalEarnedFromPct / totalBase) * 100 : 0;
 
             // อัปเดต KPI Cards
             document.getElementById('kpi-total-staff').textContent = totalStaff;
@@ -654,16 +673,8 @@
             const clampedAvgPct = Math.min(Math.max(avgPercent, 0), 100);
             document.getElementById('kpi-percent-bar').style.width = `${clampedAvgPct}%`;
 
-            document.getElementById('kpi-total-payout').textContent = formatCurrency(totalPayout, 2);
-            
-            const diffEl = document.getElementById('kpi-diff-amount');
-            if (diffAmount === 0) {
-                diffEl.textContent = 'เท่ากับฐานรวม (0 บ.)';
-            } else if (diffAmount < 0) {
-                diffEl.textContent = `ประหยัด ${formatCurrency(Math.abs(diffAmount), 0)} บ.`;
-            } else {
-                diffEl.textContent = `เพิ่ม +${formatCurrency(diffAmount, 0)} บ.`;
-            }
+            document.getElementById('kpi-total-payout').textContent = formatCurrency(totalNetPayout, 2);
+            document.getElementById('kpi-total-diligence').textContent = `+${formatCurrency(totalDiligence, 2)} บ.`;
 
             // อัปเดตแถบ Budget Visual Bar
             document.getElementById('budget-ratio-text').textContent = `${budgetRatio.toFixed(2)}%`;
@@ -681,24 +692,33 @@
         function updateTableFooter() {
             const filtered = getFilteredEmployees();
             let fBase = 0;
-            let fPayout = 0;
+            let fEarned = 0;
+            let fDiligence = 0;
+            let fNetPayout = 0;
             let fPctSum = 0;
 
             filtered.forEach(emp => {
                 const b = parseFloat(emp.baseSalary) || 0;
                 const p = parseFloat(emp.percent) || 0;
+                const d = parseFloat(emp.diligence) || 0;
+                const earned = (b * p) / 100;
+
                 fBase += b;
-                fPayout += (b * p) / 100;
+                fEarned += earned;
+                fDiligence += d;
+                fNetPayout += (earned + d);
                 fPctSum += p;
             });
 
             const fAvgPct = filtered.length > 0 ? fPctSum / filtered.length : 0;
-            const fRatio = fBase > 0 ? (fPayout / fBase) * 100 : 0;
+            const fRatio = fBase > 0 ? (fEarned / fBase) * 100 : 0;
 
             document.getElementById('footer-count').textContent = filtered.length;
             document.getElementById('footer-total-base').textContent = formatCurrency(fBase, 2);
             document.getElementById('footer-avg-percent').textContent = `${fAvgPct.toFixed(1)}%`;
-            document.getElementById('footer-total-payout').textContent = formatCurrency(fPayout, 2);
+            document.getElementById('footer-total-earned').textContent = formatCurrency(fEarned, 2);
+            document.getElementById('footer-total-diligence').textContent = formatCurrency(fDiligence, 2);
+            document.getElementById('footer-total-payout').textContent = formatCurrency(fNetPayout, 2);
             document.getElementById('footer-progress-bar').style.width = `${Math.min(Math.max(fRatio, 0), 100)}%`;
             document.getElementById('filtered-count-badge').textContent = `${filtered.length} รายการ`;
         }
@@ -727,7 +747,9 @@
             filtered.forEach((emp, index) => {
                 const base = parseFloat(emp.baseSalary) || 0;
                 const pct = parseFloat(emp.percent) || 0;
+                const dil = parseFloat(emp.diligence) || 0;
                 const earned = (base * pct) / 100;
+                const netTotal = earned + dil;
                 const clampedPct = Math.min(Math.max(pct, 0), 100);
                 const progressColor = getProgressColor(pct);
                 const avatarColor = AVATAR_COLORS[index % AVATAR_COLORS.length];
@@ -770,7 +792,7 @@
                             <span class="text-xs font-semibold text-slate-500 ml-0.5 select-none">%</span>
                         </div>
                     </td>
-                    <td class="py-3 px-4 hidden md:table-cell">
+                    <td class="py-3 px-4 hidden xl:table-cell">
                         <div class="flex items-center gap-2.5">
                             <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200/60">
                                 <div id="row-bar-${emp.id}" class="${progressColor} h-2.5 rounded-full progress-bar-fill" style="width: ${clampedPct}%"></div>
@@ -778,9 +800,23 @@
                             <span id="row-pct-label-${emp.id}" class="text-[11px] font-medium text-slate-400 w-9 text-right">${Math.round(pct)}%</span>
                         </div>
                     </td>
-                    <td class="py-3 px-4 text-right bg-teal-50/30 group-hover:bg-teal-50/60 transition-colors">
-                        <span id="row-earned-${emp.id}" class="font-sarabun font-bold text-base text-teal-700">
+                    <td class="py-3 px-4 text-right bg-slate-50/40">
+                        <span id="row-earned-${emp.id}" class="font-sarabun font-semibold text-sm text-slate-700">
                             ${formatCurrency(earned, 2)}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-right bg-amber-50/30">
+                        <div class="relative inline-flex items-center justify-end w-full">
+                            <input type="number" value="${dil}" min="0" step="any"
+                                oninput="handleLiveInput(${emp.id}, 'diligence', this.value)"
+                                onchange="finalizeNumberInput(${emp.id}, 'diligence', this)"
+                                aria-label="เบี้ยขยัน"
+                                class="w-24 text-right font-sarabun font-semibold text-amber-800 bg-white hover:bg-amber-50/50 focus:bg-white px-2.5 py-1.5 rounded-lg border border-amber-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-all">
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-right bg-teal-50/40 group-hover:bg-teal-50/70 transition-colors">
+                        <span id="row-net-${emp.id}" class="font-sarabun font-bold text-base text-teal-700">
+                            ${formatCurrency(netTotal, 2)}
                         </span>
                     </td>
                     <td class="py-3 px-3 text-center no-print">
@@ -807,12 +843,19 @@
 
             const base = parseFloat(emp.baseSalary) || 0;
             const pct = parseFloat(emp.percent) || 0;
+            const dil = parseFloat(emp.diligence) || 0;
             const earned = (base * pct) / 100;
+            const netTotal = earned + dil;
 
-            // อัปเดตเฉพาะช่องจำนวนเงินที่ได้ และแถบ Progress ของแถวนั้นทันที
+            // อัปเดตเฉพาะช่องจำนวนเงินที่ได้ ยอดสุทธิ และแถบ Progress ของแถวนั้นทันที
             const earnedEl = document.getElementById(`row-earned-${id}`);
             if (earnedEl) {
                 earnedEl.textContent = formatCurrency(earned, 2);
+            }
+
+            const netEl = document.getElementById(`row-net-${id}`);
+            if (netEl) {
+                netEl.textContent = formatCurrency(netTotal, 2);
             }
 
             const barEl = document.getElementById(`row-bar-${id}`);
@@ -960,6 +1003,7 @@
             const modal = document.getElementById('add-modal');
             document.getElementById('add-employee-form').reset();
             document.getElementById('new-emp-percent').value = 100;
+            document.getElementById('new-emp-diligence').value = 0;
             document.getElementById('modal-preview-amount').textContent = '0.00 บาท';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -976,18 +1020,21 @@
         function updateModalPreview() {
             const s = parseFloat(document.getElementById('new-emp-salary').value) || 0;
             const p = parseFloat(document.getElementById('new-emp-percent').value) || 0;
-            const total = (s * p) / 100;
+            const d = parseFloat(document.getElementById('new-emp-diligence').value) || 0;
+            const total = ((s * p) / 100) + d;
             document.getElementById('modal-preview-amount').textContent = `${formatCurrency(total, 2)} บาท`;
         }
 
         document.getElementById('new-emp-salary').addEventListener('input', updateModalPreview);
         document.getElementById('new-emp-percent').addEventListener('input', updateModalPreview);
+        document.getElementById('new-emp-diligence').addEventListener('input', updateModalPreview);
 
         function handleAddEmployee(e) {
             e.preventDefault();
             const nameInput = document.getElementById('new-emp-name').value.trim();
             const salaryInput = parseFloat(document.getElementById('new-emp-salary').value) || 0;
             const percentInput = parseFloat(document.getElementById('new-emp-percent').value) || 0;
+            const diligenceInput = parseFloat(document.getElementById('new-emp-diligence').value) || 0;
 
             if (!nameInput) return;
 
@@ -996,7 +1043,8 @@
                 id: maxId + 1,
                 name: nameInput,
                 baseSalary: salaryInput,
-                percent: percentInput
+                percent: percentInput,
+                diligence: diligenceInput
             });
 
             saveData();
@@ -1059,23 +1107,30 @@
         // Export เป็นไฟล์ CSV (รองรับภาษาไทยใน Excel ด้วย BOM)
         function exportToCSV() {
             let csvContent = '\uFEFF'; // UTF-8 BOM สำหรับเปิดใน Excel ภาษาไทยไม่เพี้ยน
-            csvContent += 'ลำดับ,ชื่อ-นามสกุล (ชื่อเล่น),ฐานเงินเดือน (บาท),เปอร์เซ็นต์ที่คิด (%),จำนวนเงินที่ได้ (บาท)\n';
+            csvContent += 'ลำดับ,ชื่อ-นามสกุล (ชื่อเล่น),ฐานเงินเดือน (บาท),เปอร์เซ็นต์ที่คิด (%),จำนวนเงินที่ได้ (บาท),เบี้ยขยัน (บาท),ยอดสุทธิ (บาท)\n';
 
             let totalBase = 0;
             let totalEarned = 0;
+            let totalDiligence = 0;
+            let totalNet = 0;
 
             employees.forEach((emp, idx) => {
                 const base = parseFloat(emp.baseSalary) || 0;
                 const pct = parseFloat(emp.percent) || 0;
+                const dil = parseFloat(emp.diligence) || 0;
                 const earned = (base * pct) / 100;
+                const net = earned + dil;
+
                 totalBase += base;
                 totalEarned += earned;
+                totalDiligence += dil;
+                totalNet += net;
 
                 const safeName = `"${emp.name.replace(/"/g, '""')}"`;
-                csvContent += `${idx + 1},${safeName},${base.toFixed(2)},${pct},${earned.toFixed(2)}\n`;
+                csvContent += `${idx + 1},${safeName},${base.toFixed(2)},${pct},${earned.toFixed(2)},${dil.toFixed(2)},${net.toFixed(2)}\n`;
             });
 
-            csvContent += `,"รวมทั้งหมด (${employees.length} คน)",${totalBase.toFixed(2)},,${totalEarned.toFixed(2)}\n`;
+            csvContent += `,"รวมทั้งหมด (${employees.length} คน)",${totalBase.toFixed(2)},,${totalEarned.toFixed(2)},${totalDiligence.toFixed(2)},${totalNet.toFixed(2)}\n`;
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
