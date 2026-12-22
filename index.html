@@ -302,7 +302,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-6 bg-teal-500 rounded-full inline-block"></span>
-                        <h2 class="text-sm font-semibold text-slate-700">สัดส่วนยอดเงินที่ได้จริง เทียบกับ ฐานเงินเดือนเต็ม (100%)</h2>
+                        <h2 class="text-sm font-semibold text-slate-700">สัดส่วนยอดเปอร์เซ็นต์ที่ได้ เทียบกับ ฐานเงินเดือนรวม (100%)</h2>
                     </div>
                     <div class="text-xs font-medium text-slate-500">
                         คิดเป็น <span id="budget-ratio-text" class="text-teal-700 font-bold text-sm">100.00%</span> ของฐานงบประมาณรวม
@@ -382,9 +382,12 @@
                             <th class="py-3.5 px-4 text-right min-w-[135px] font-semibold">ฐานเงินเดือน (บาท)</th>
                             <th class="py-3.5 px-4 text-center min-w-[130px] font-semibold">คิดเปอร์เซ็นต์ (%)</th>
                             <th class="py-3.5 px-4 min-w-[140px] font-semibold hidden xl:table-cell">สัดส่วน Infographic</th>
-                            <th class="py-3.5 px-4 text-right min-w-[145px] font-semibold bg-slate-50/80 text-slate-700">จำนวนเงินที่ได้ (บาท)</th>
+                            <th class="py-3.5 px-4 text-right min-w-[145px] font-semibold bg-slate-50/80 text-slate-700">ยอดเปอร์เซ็นต์ที่ได้ (บาท)</th>
                             <th class="py-3.5 px-4 text-right min-w-[135px] font-semibold bg-amber-50/60 text-amber-900">เบี้ยขยัน (บาท)</th>
-                            <th class="py-3.5 px-4 text-right min-w-[155px] font-semibold bg-teal-50/70 text-teal-900">ยอดสุทธิ (บาท)</th>
+                            <th class="py-3.5 px-4 text-right min-w-[155px] font-semibold bg-teal-50/70 text-teal-900">
+                                ยอดสุทธิ (บาท)
+                                <div class="text-[10px] font-normal text-teal-700/80 normal-case">(ฐาน + % + เบี้ยขยัน)</div>
+                            </th>
                             <th class="py-3.5 px-3 text-center w-14 font-semibold no-print">จัดการ</th>
                         </tr>
                     </thead>
@@ -765,7 +768,7 @@
     <script>
         // =====================================================================
         // ตั้งค่า URL ของ Google Apps Script Web App (วางที่นี่หากต้องการให้เชื่อมอัตโนมัติทุกเครื่อง)
-        // ตัวอย่าง: const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwPMFYmCDyDPu8cr9ThfnVhQ2swaH_EinzOU5beEj3V9OZtdbfHm46kH80NK3dn4-qqXw/exec';
+        // ตัวอย่าง: const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
         // =====================================================================
         const DEFAULT_GAS_URL = '';
 
@@ -1080,7 +1083,7 @@
                 totalBase += base;
                 totalEarned += earned;
                 totalDiligence += dil;
-                totalNet += (earned + dil);
+                totalNet += (base + earned + dil);
                 sumPct += pct;
             });
 
@@ -1167,7 +1170,7 @@
                 totalBase += base;
                 totalEarnedFromPct += earned;
                 totalDiligence += dil;
-                totalNetPayout += (earned + dil);
+                totalNetPayout += (base + earned + dil);
                 sumPercent += pct;
             });
 
@@ -1214,7 +1217,7 @@
                 fBase += b;
                 fEarned += earned;
                 fDiligence += d;
-                fNetPayout += (earned + d);
+                fNetPayout += (b + earned + d);
                 fPctSum += p;
             });
 
@@ -1257,7 +1260,7 @@
                 const pct = parseFloat(emp.percent) || 0;
                 const dil = parseFloat(emp.diligence) || 0;
                 const earned = (base * pct) / 100;
-                const netTotal = earned + dil;
+                const netTotal = base + earned + dil;
                 const clampedPct = Math.min(Math.max(pct, 0), 100);
                 const progressColor = getProgressColor(pct);
                 const avatarColor = AVATAR_COLORS[index % AVATAR_COLORS.length];
@@ -1353,7 +1356,7 @@
             const pct = parseFloat(emp.percent) || 0;
             const dil = parseFloat(emp.diligence) || 0;
             const earned = (base * pct) / 100;
-            const netTotal = earned + dil;
+            const netTotal = base + earned + dil;
 
             const earnedEl = document.getElementById(`row-earned-${id}`);
             if (earnedEl) {
@@ -1527,7 +1530,7 @@
             const s = parseFloat(document.getElementById('new-emp-salary').value) || 0;
             const p = parseFloat(document.getElementById('new-emp-percent').value) || 0;
             const d = parseFloat(document.getElementById('new-emp-diligence').value) || 0;
-            const total = ((s * p) / 100) + d;
+            const total = s + ((s * p) / 100) + d;
             document.getElementById('modal-preview-amount').textContent = `${formatCurrency(total, 2)} บาท`;
         }
 
@@ -1616,7 +1619,7 @@
         // Export เป็นไฟล์ CSV (รองรับภาษาไทยใน Excel ด้วย BOM)
         function exportToCSV() {
             let csvContent = '\uFEFF';
-            csvContent += 'ลำดับ,ชื่อ-นามสกุล (ชื่อเล่น),ฐานเงินเดือน (บาท),เปอร์เซ็นต์ที่คิด (%),จำนวนเงินที่ได้ (บาท),เบี้ยขยัน (บาท),ยอดสุทธิ (บาท)\n';
+            csvContent += 'ลำดับ,ชื่อ-นามสกุล (ชื่อเล่น),ฐานเงินเดือน (บาท),เปอร์เซ็นต์ที่คิด (%),ยอดเปอร์เซ็นต์ที่ได้ (บาท),เบี้ยขยัน (บาท),ยอดสุทธิ (บาท)\n';
 
             let totalBase = 0;
             let totalEarned = 0;
@@ -1628,7 +1631,7 @@
                 const pct = parseFloat(emp.percent) || 0;
                 const dil = parseFloat(emp.diligence) || 0;
                 const earned = (base * pct) / 100;
-                const net = earned + dil;
+                const net = base + earned + dil;
 
                 totalBase += base;
                 totalEarned += earned;
