@@ -189,11 +189,19 @@
                 </span>
                 <span id="active-record-note" class="text-slate-500 hidden sm:inline"></span>
             </div>
-            <div class="flex items-center gap-2 text-slate-500">
+            <div class="flex flex-wrap items-center gap-2 text-slate-500 no-print">
                 <span id="cloud-status-indicator" class="inline-flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    กำลังเชื่อมต่อระบบบันทึกข้อมูล...
+                    กำลังเตรียมระบบบันทึกข้อมูล...
                 </span>
+                <button onclick="syncFromGoogleSheets(true)" id="sync-sheets-btn" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors cursor-pointer" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
+                    <i class="fa-solid fa-arrows-rotate text-teal-600"></i>
+                    <span>ซิงก์ล่าสุด</span>
+                </button>
+                <button onclick="openSheetsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition-colors cursor-pointer">
+                    <i class="fa-solid fa-table"></i>
+                    <span>เชื่อมต่อ Google Sheets</span>
+                </button>
             </div>
         </div>
 
@@ -225,7 +233,7 @@
                     <div>
                         <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ฐานเงินเดือนรวม (100%)</p>
                         <div class="mt-2 flex items-baseline gap-1.5">
-                            <span id="kpi-total-base" class="text-2xl sm:text-3xl font-bold text-slate-800">404,800</span>
+                            <span id="kpi-total-base" class="text-2xl sm:text-3xl font-bold text-slate-800">403,800</span>
                             <span class="text-xs font-medium text-slate-500">บาท</span>
                         </div>
                     </div>
@@ -235,7 +243,7 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                     <span>เฉลี่ยต่อคน</span>
-                    <span id="kpi-avg-base" class="font-semibold text-slate-700">18,400 บ.</span>
+                    <span id="kpi-avg-base" class="font-semibold text-slate-700">18,355 บ.</span>
                 </div>
             </div>
 
@@ -272,7 +280,7 @@
                     <div>
                         <p class="text-xs font-medium text-teal-100 uppercase tracking-wider">ยอดจ่ายสุทธิรวมทั้งหมด</p>
                         <div class="mt-2 flex items-baseline gap-1.5">
-                            <span id="kpi-total-payout" class="text-2xl sm:text-3xl font-bold tracking-tight">404,800.00</span>
+                            <span id="kpi-total-payout" class="text-2xl sm:text-3xl font-bold tracking-tight">403,800.00</span>
                             <span class="text-xs font-medium text-teal-100">บาท</span>
                         </div>
                     </div>
@@ -461,8 +469,8 @@
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up text-emerald-500"></i>
-                <span id="footer-sync-text">รองรับการบันทึกประวัติย้อนหลังแยกตามปี พ.ศ. และสำรองไฟล์ข้อมูล</span>
+                <i class="fa-solid fa-hard-drive text-emerald-500"></i>
+                <span id="footer-sync-text">บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์เครื่องนี้ (Local Storage) และรองรับสำรองไฟล์ .json</span>
             </div>
             <div>
                 ระบบคำนวณเงินเดือนผู้ช่วยสัตวแพทย์ / ผู้ช่วยพยาบาล
@@ -703,10 +711,70 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Modal: ตั้งค่าเชื่อมต่อ Google Sheets -->
+    <div id="sheets-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-table text-emerald-200"></i>
+                    <div>
+                        <h3 class="font-semibold text-lg leading-tight">เชื่อมต่อฐานข้อมูล Google Sheets</h3>
+                        <p class="text-xs text-emerald-100">เก็บข้อมูลและดูย้อนหลังทุกปีข้ามเครื่องได้ตลอดไป</p>
+                    </div>
+                </div>
+                <button onclick="closeSheetsModal()" class="text-white/80 hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveSheetsConfig(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                    <input type="url" id="sheets-url-input" placeholder="https://script.google.com/macros/s/....../exec"
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        นำ URL ที่ได้จากการกด Deploy เว็บแอปใน Google Apps Script มาวางที่นี่ (หากต้องการให้เปิดเครื่องอื่นแล้วเชื่อมอัตโนมัติ สามารถนำ URL ไปวางในตัวแปร <code class="bg-slate-100 px-1 rounded">DEFAULT_GAS_URL</code> ในไฟล์ HTML ได้)
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1">
+                    <div class="font-semibold text-slate-800 mb-1"><i class="fa-solid fa-circle-info text-teal-600 mr-1"></i>ขั้นตอนเชื่อมต่อแบบย่อ:</div>
+                    <p>1. เปิด Google Sheets ที่ต้องการเก็บข้อมูล > เมนู <strong>ส่วนขยาย (Extensions) > Apps Script</strong></p>
+                    <p>2. วางโค้ดจากไฟล์ <strong>Code.gs</strong> แล้วกดบันทึก</p>
+                    <p>3. กด <strong>ทำให้ใช้งานได้ (Deploy) > การทำให้ใช้งานได้รายการใหม่</strong> เลือก <strong>เว็บแอป</strong> ตั้งสิทธิ์เป็น <strong>ทุกคน (Anyone)</strong></p>
+                    <p>4. คัดลอก URL ที่ได้มาวางในช่องด้านบนแล้วกดบันทึก</p>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-2.5">
+                    <button type="button" onclick="disconnectSheets()" class="px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer">
+                        ยกเลิกการเชื่อมต่อ
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeSheetsModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                            ปิด
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer">
+                            <i class="fa-solid fa-link mr-1.5"></i>บันทึกและเชื่อมต่อ
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // ตั้งค่า URL ของ Google Apps Script Web App (วางที่นี่หากต้องการให้เชื่อมอัตโนมัติทุกเครื่อง)
+        // ตัวอย่าง: const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwPMFYmCDyDPu8cr9ThfnVhQ2swaH_EinzOU5beEj3V9OZtdbfHm46kH80NK3dn4-qqXw/exec';
+        // =====================================================================
+        const DEFAULT_GAS_URL = '';
+
+        // คีย์สำหรับเก็บข้อมูลสำรองในเบราว์เซอร์ (Local Storage)
+        const STORAGE_KEYS = {
+            DRAFT: 'cah_nurse_salary_draft_v2',
+            HISTORY: 'cah_nurse_salary_history_v2',
+            GAS_URL: 'cah_nurse_salary_gas_url_v2'
+        };
 
         // ข้อมูลเริ่มต้นจากไฟล์ Excel (หมวดหมู่: ผู้ช่วยสัตวแพทย์ / ผู้ช่วยพยาบาล)
         const INITIAL_EMPLOYEES = [
@@ -745,12 +813,9 @@
         let deleteTargetId = null;
         let deleteHistoryTargetId = null;
 
-        // ตัวแปรระบบฐานข้อมูลคลาวด์
-        let db = null;
-        let auth = null;
-        let currentUser = null;
+        // ตัวแปรระบบซิงก์ Google Sheets
+        let gasWebAppUrl = '';
         let saveDraftTimer = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
         // ฟังก์ชันจัดรูปแบบตัวเลขมีลูกน้ำและทศนิยม
         function formatCurrency(num, decimals = 2) {
@@ -769,117 +834,194 @@
             }
         }
 
-        // เริ่มต้นเชื่อมต่อระบบบันทึกข้อมูลคลาวด์
-        async function initCloudStorage() {
+        // โหลดข้อมูลจาก Local Storage ของเครื่อง (ทำงานทันทีแม้ไม่มีอินเทอร์เน็ต)
+        function loadFromLocalStorage() {
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    setCloudStatus('โหมดใช้งานออฟไลน์ (ใช้ปุ่มสำรองไฟล์เพื่อเก็บข้อมูล)', 'bg-sky-400');
-                    return;
-                }
+                const savedUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+                gasWebAppUrl = (savedUrl && savedUrl.trim()) ? savedUrl.trim() : DEFAULT_GAS_URL.trim();
 
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // ยืนยันตัวตนก่อนอ่าน/เขียนข้อมูลทุกครั้ง
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
-                if (!currentUser) {
-                    setCloudStatus('ไม่สามารถยืนยันตัวตนได้', 'bg-rose-400');
-                    return;
-                }
-
-                setCloudStatus('เชื่อมต่อระบบบันทึกข้อมูลอัตโนมัติแล้ว', 'bg-emerald-400');
-                subscribeToCloudData();
-            } catch (err) {
-                console.error('Cloud init error:', err);
-                setCloudStatus('ใช้งานแบบออฟไลน์ชั่วคราว', 'bg-amber-400');
-            }
-        }
-
-        // ติดตามข้อมูลฉบับร่างและประวัติย้อนหลังจากคลาวด์แบบเรียลไทม์
-        function subscribeToCloudData() {
-            if (!currentUser || !db) return;
-            const userId = currentUser.uid;
-
-            // 1) โหลดข้อมูลฉบับร่างล่าสุด
-            const draftRef = doc(db, 'artifacts', appId, 'users', userId, 'salary_state', 'current_draft');
-            onSnapshot(draftRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
+                const draftRaw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+                if (draftRaw) {
+                    const data = JSON.parse(draftRaw);
                     if (Array.isArray(data.employees) && data.employees.length > 0) {
                         employees = data.employees.map(emp => ({
                             ...emp,
                             diligence: parseFloat(emp.diligence) || 0
                         }));
-                        if (data.workingYear) {
-                            workingYear = String(data.workingYear);
-                            syncWorkingYearInput();
-                        }
-                        if (data.activeRecordLabel) {
-                            activeRecordLabel = data.activeRecordLabel;
-                            activeRecordNote = data.activeRecordNote || '';
-                            updateActiveRecordBanner();
-                        }
-                        renderTable();
+                    }
+                    if (data.workingYear) workingYear = String(data.workingYear);
+                    if (data.activeRecordLabel) activeRecordLabel = data.activeRecordLabel;
+                    if (typeof data.activeRecordNote === 'string') activeRecordNote = data.activeRecordNote;
+                }
+
+                const historyRaw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                if (historyRaw) {
+                    const parsedHistory = JSON.parse(historyRaw);
+                    if (Array.isArray(parsedHistory)) {
+                        historyRecords = parsedHistory;
                     }
                 }
-            }, (error) => {
-                console.error('Error listening to draft:', error);
-            });
+            } catch (err) {
+                console.error('LocalStorage load error:', err);
+            }
+        }
 
-            // 2) โหลดรายการประวัติย้อนหลังทั้งหมด
-            const historyCol = collection(db, 'artifacts', appId, 'users', userId, 'salary_yearly_records');
-            onSnapshot(historyCol, (snapshot) => {
-                const records = [];
-                snapshot.forEach(docSnap => {
-                    records.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                // เรียงจากปีล่าสุดและเวลาบันทึกล่าสุดในหน่วยความจำ
-                records.sort((a, b) => {
-                    const yDiff = Number(b.year || 0) - Number(a.year || 0);
-                    if (yDiff !== 0) return yDiff;
-                    return (b.savedAt || 0) - (a.savedAt || 0);
-                });
-                historyRecords = records;
+        // บันทึกลง Local Storage ของเครื่องทันที
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify({
+                    employees,
+                    workingYear,
+                    activeRecordLabel,
+                    activeRecordNote,
+                    updatedAt: Date.now()
+                }));
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyRecords));
+            } catch (err) {
+                console.error('LocalStorage save error:', err);
+            }
+        }
+
+        // ส่งข้อมูลไปยัง Google Apps Script (ใช้ text/plain เพื่อหลีกเลี่ยง CORS Preflight)
+        async function postToGoogleSheets(payload) {
+            if (!gasWebAppUrl) return null;
+            const res = await fetch(gasWebAppUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        }
+
+        // ดึงข้อมูลฉบับร่างและประวัติย้อนหลังทั้งหมดจาก Google Sheets
+        async function syncFromGoogleSheets(showNotify = false) {
+            const syncBtn = document.getElementById('sync-sheets-btn');
+            if (!gasWebAppUrl) {
+                if (syncBtn) syncBtn.classList.add('hidden');
+                setCloudStatus('เก็บในเครื่องนี้ (ยังไม่เชื่อม Google Sheets)', 'bg-sky-400');
+                return;
+            }
+
+            if (syncBtn) syncBtn.classList.remove('hidden');
+            setCloudStatus('กำลังซิงก์ข้อมูลจาก Google Sheets...', 'bg-amber-400 animate-pulse');
+
+            try {
+                const separator = gasWebAppUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${gasWebAppUrl}${separator}action=getAll&t=${Date.now()}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                if (data.status !== 'ok') {
+                    throw new Error(data.message || 'Response error');
+                }
+
+                if (data.draft && Array.isArray(data.draft.employees) && data.draft.employees.length > 0) {
+                    employees = data.draft.employees.map(emp => ({
+                        ...emp,
+                        diligence: parseFloat(emp.diligence) || 0
+                    }));
+                    if (data.draft.workingYear) {
+                        workingYear = String(data.draft.workingYear);
+                        syncWorkingYearInput();
+                    }
+                    if (data.draft.activeRecordLabel) {
+                        activeRecordLabel = data.draft.activeRecordLabel;
+                        activeRecordNote = data.draft.activeRecordNote || '';
+                        updateActiveRecordBanner();
+                    }
+                }
+
+                if (Array.isArray(data.historyRecords)) {
+                    historyRecords = data.historyRecords;
+                }
+
+                saveToLocalStorage();
+                renderTable();
                 updateHistoryBadge();
                 renderYearlyComparisonChart();
                 if (!document.getElementById('history-modal').classList.contains('hidden')) {
                     renderHistoryModalContent();
                 }
-            }, (error) => {
-                console.error('Error listening to history:', error);
-            });
+
+                setCloudStatus('เชื่อมต่อ Google Sheets แล้ว', 'bg-emerald-400');
+                if (showNotify) showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
+            } catch (err) {
+                console.error('Google Sheets sync error:', err);
+                setCloudStatus('ซิงก์ Google Sheets ไม่สำเร็จ (ใช้ข้อมูลในเครื่อง)', 'bg-rose-400');
+                if (showNotify) showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบ URL', 'danger');
+            }
         }
 
-        // บันทึกฉบับร่างปัจจุบันลงคลาวด์อัตโนมัติ (แบบหน่วงเวลาเล็กน้อยเพื่อลดการเขียนซ้ำขณะพิมพ์)
+        // บันทึกฉบับร่างปัจจุบันลง Local Storage ทันที + ซิงก์ขึ้น Google Sheets อัตโนมัติ
         function saveData() {
-            if (!currentUser || !db) return;
+            saveToLocalStorage();
+            if (!gasWebAppUrl) {
+                setCloudStatus('บันทึกในเครื่องแล้ว (ยังไม่เชื่อม Google Sheets)', 'bg-sky-400');
+                return;
+            }
+
             clearTimeout(saveDraftTimer);
-            setCloudStatus('กำลังบันทึกการเปลี่ยนแปลง...', 'bg-amber-400 animate-pulse');
+            setCloudStatus('กำลังบันทึกลง Google Sheets...', 'bg-amber-400 animate-pulse');
             saveDraftTimer = setTimeout(async () => {
-                if (!currentUser || !db) return;
                 try {
-                    const draftRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'salary_state', 'current_draft');
-                    await setDoc(draftRef, {
-                        employees,
-                        workingYear,
-                        activeRecordLabel,
-                        activeRecordNote,
-                        updatedAt: Date.now()
+                    const result = await postToGoogleSheets({
+                        action: 'saveDraft',
+                        draft: {
+                            employees,
+                            workingYear,
+                            activeRecordLabel,
+                            activeRecordNote,
+                            updatedAt: Date.now()
+                        }
                     });
-                    setCloudStatus('บันทึกข้อมูลล่าสุดแล้ว', 'bg-emerald-400');
+                    if (result && result.status === 'ok') {
+                        setCloudStatus('บันทึกลง Google Sheets ล่าสุดแล้ว', 'bg-emerald-400');
+                    } else {
+                        setCloudStatus('บันทึกลง Google Sheets ไม่สำเร็จ', 'bg-rose-400');
+                    }
                 } catch (err) {
-                    console.error('Error saving draft:', err);
-                    setCloudStatus('บันทึกไม่สำเร็จ กรุณาลองใหม่', 'bg-rose-400');
+                    console.error('Error saving draft to Sheets:', err);
+                    setCloudStatus('บันทึกในเครื่องแล้ว (รอเชื่อมต่อ Google Sheets)', 'bg-amber-400');
                 }
-            }, 600);
+            }, 900);
+        }
+
+        // เปิด/ปิด Modal ตั้งค่า Google Sheets
+        function openSheetsModal() {
+            document.getElementById('sheets-url-input').value = gasWebAppUrl || '';
+            const modal = document.getElementById('sheets-config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSheetsModal() {
+            const modal = document.getElementById('sheets-config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleSaveSheetsConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('sheets-url-input').value.trim();
+            if (!url) {
+                showToast('กรุณาวาง URL ของ Google Apps Script', 'warning');
+                return;
+            }
+            gasWebAppUrl = url;
+            localStorage.setItem(STORAGE_KEYS.GAS_URL, gasWebAppUrl);
+            closeSheetsModal();
+            await syncFromGoogleSheets(true);
+        }
+
+        function disconnectSheets() {
+            gasWebAppUrl = '';
+            localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+            const syncBtn = document.getElementById('sync-sheets-btn');
+            if (syncBtn) syncBtn.classList.add('hidden');
+            setCloudStatus('เก็บในเครื่องนี้ (ยังไม่เชื่อม Google Sheets)', 'bg-sky-400');
+            closeSheetsModal();
+            showToast('ยกเลิกการเชื่อมต่อ Google Sheets แล้ว', 'warning');
         }
 
         // อัปเดตแถบแสดงข้อมูลที่กำลังเปิดทำงานอยู่
@@ -969,7 +1111,6 @@
             
             container.appendChild(toast);
             
-            // Trigger animation
             requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
             });
@@ -991,7 +1132,6 @@
         // ดึงชื่อย่อสำหรับ Avatar วงกลม
         function getAvatarInitial(name) {
             const clean = name.trim();
-            // หาชื่อเล่นในวงเล็บถ้ามี
             const match = clean.match(/\(([^)]+)\)/);
             if (match && match[1]) {
                 return match[1].charAt(0);
@@ -1035,7 +1175,6 @@
             const avgPercent = totalStaff > 0 ? sumPercent / totalStaff : 0;
             const budgetRatio = totalBase > 0 ? (totalEarnedFromPct / totalBase) * 100 : 0;
 
-            // อัปเดต KPI Cards
             document.getElementById('kpi-total-staff').textContent = totalStaff;
             document.getElementById('kpi-total-base').textContent = formatCurrency(totalBase, 0);
             document.getElementById('kpi-avg-base').textContent = `${formatCurrency(avgBase, 0)} บ.`;
@@ -1047,14 +1186,12 @@
             document.getElementById('kpi-total-payout').textContent = formatCurrency(totalNetPayout, 2);
             document.getElementById('kpi-total-diligence').textContent = `+${formatCurrency(totalDiligence, 2)} บ.`;
 
-            // อัปเดตแถบ Budget Visual Bar
             document.getElementById('budget-ratio-text').textContent = `${budgetRatio.toFixed(2)}%`;
             const visualBar = document.getElementById('budget-visual-bar');
             const clampedRatio = Math.min(Math.max(budgetRatio, 0), 100);
             visualBar.style.width = `${clampedRatio}%`;
             visualBar.textContent = budgetRatio >= 12 ? `${budgetRatio.toFixed(1)}%` : '';
 
-            // อัปเดต Footer ของตาราง (เฉพาะรายการที่แสดงหรือทั้งหมด)
             updateTableFooter();
             renderDistributionChart();
         }
@@ -1218,7 +1355,6 @@
             const earned = (base * pct) / 100;
             const netTotal = earned + dil;
 
-            // อัปเดตเฉพาะช่องจำนวนเงินที่ได้ ยอดสุทธิ และแถบ Progress ของแถวนั้นทันที
             const earnedEl = document.getElementById(`row-earned-${id}`);
             if (earnedEl) {
                 earnedEl.textContent = formatCurrency(earned, 2);
@@ -1266,7 +1402,7 @@
                 renderTable();
                 showToast('อัปเดตข้อมูลเรียบร้อยแล้ว');
             } else {
-                renderTable(); // คืนค่าเดิมถ้าลบจนว่าง
+                renderTable();
             }
         }
 
@@ -1301,9 +1437,9 @@
             const container = document.getElementById('salary-distribution-container');
             const total = employees.length || 1;
 
-            const tier1 = employees.filter(e => e.baseSalary < 17000); // ต่ำกว่า 17,000
-            const tier2 = employees.filter(e => e.baseSalary >= 17000 && e.baseSalary < 20000); // 17,000 - 19,999
-            const tier3 = employees.filter(e => e.baseSalary >= 20000); // 20,000 ขึ้นไป
+            const tier1 = employees.filter(e => e.baseSalary < 17000);
+            const tier2 = employees.filter(e => e.baseSalary >= 17000 && e.baseSalary < 20000);
+            const tier3 = employees.filter(e => e.baseSalary >= 20000);
 
             const tiers = [
                 {
@@ -1387,7 +1523,6 @@
             modal.classList.remove('flex');
         }
 
-        // คำนวณตัวอย่างใน Modal เพิ่มพนักงาน
         function updateModalPreview() {
             const s = parseFloat(document.getElementById('new-emp-salary').value) || 0;
             const p = parseFloat(document.getElementById('new-emp-percent').value) || 0;
@@ -1468,6 +1603,9 @@
 
         function confirmResetData() {
             employees = JSON.parse(JSON.stringify(INITIAL_EMPLOYEES));
+            activeRecordLabel = `กำลังทำงาน: ปี พ.ศ. ${workingYear} (ข้อมูลปัจจุบัน)`;
+            activeRecordNote = '';
+            updateActiveRecordBanner();
             saveData();
             clearSearch();
             closeResetModal();
@@ -1477,7 +1615,7 @@
 
         // Export เป็นไฟล์ CSV (รองรับภาษาไทยใน Excel ด้วย BOM)
         function exportToCSV() {
-            let csvContent = '\uFEFF'; // UTF-8 BOM สำหรับเปิดใน Excel ภาษาไทยไม่เพี้ยน
+            let csvContent = '\uFEFF';
             csvContent += 'ลำดับ,ชื่อ-นามสกุล (ชื่อเล่น),ฐานเงินเดือน (บาท),เปอร์เซ็นต์ที่คิด (%),จำนวนเงินที่ได้ (บาท),เบี้ยขยัน (บาท),ยอดสุทธิ (บาท)\n';
 
             let totalBase = 0;
@@ -1538,6 +1676,7 @@
             if (e.target === document.getElementById('save-record-modal')) closeSaveRecordModal();
             if (e.target === document.getElementById('history-modal')) closeHistoryModal();
             if (e.target === document.getElementById('delete-history-modal')) closeDeleteHistoryModal();
+            if (e.target === document.getElementById('sheets-config-modal')) closeSheetsModal();
         });
 
         // ====== ระบบบันทึกประวัติและดูย้อนหลังรายปี ======
@@ -1602,31 +1741,38 @@
                 employees: JSON.parse(JSON.stringify(employees))
             };
 
-            if (currentUser && db) {
-                try {
-                    const recordRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'salary_yearly_records', recordId);
-                    await setDoc(recordRef, newRecord);
-                } catch (err) {
-                    console.error('Error saving history record:', err);
-                    showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'danger');
-                    return;
-                }
-            } else {
-                // โหมดออฟไลน์: เก็บในหน่วยความจำเพื่อให้ดูและสำรองไฟล์ JSON ได้ทันที
-                historyRecords.unshift(newRecord);
-                updateHistoryBadge();
-                renderYearlyComparisonChart();
-            }
+            // เก็บลงรายการและ Local Storage ทันที
+            historyRecords.unshift(newRecord);
+            historyRecords.sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || (b.savedAt || 0) - (a.savedAt || 0));
+            updateHistoryBadge();
+            renderYearlyComparisonChart();
 
             workingYear = year;
             syncWorkingYearInput();
             activeRecordLabel = `บันทึกแล้ว: ปี ${year} - ${title}`;
             activeRecordNote = note;
             updateActiveRecordBanner();
-            saveData();
-
+            saveToLocalStorage();
             closeSaveRecordModal();
-            showToast(`บันทึกข้อมูล "${title}" (ปี พ.ศ. ${year}) เรียบร้อยแล้ว`);
+
+            if (gasWebAppUrl) {
+                setCloudStatus('กำลังส่งข้อมูลไปเก็บใน Google Sheets...', 'bg-amber-400 animate-pulse');
+                try {
+                    const res = await postToGoogleSheets({ action: 'saveRecord', record: newRecord });
+                    if (res && res.status === 'ok') {
+                        setCloudStatus('บันทึกลง Google Sheets เรียบร้อยแล้ว', 'bg-emerald-400');
+                        showToast(`บันทึก "${title}" (ปี พ.ศ. ${year}) ลง Google Sheets เรียบร้อยแล้ว`);
+                    } else {
+                        throw new Error(res ? res.message : 'Save failed');
+                    }
+                } catch (err) {
+                    console.error('Error saving history to Sheets:', err);
+                    setCloudStatus('บันทึกลง Google Sheets ไม่สำเร็จ', 'bg-rose-400');
+                    showToast(`บันทึกไว้ในเครื่องแล้ว แต่ส่งขึ้น Google Sheets ไม่สำเร็จ`, 'warning');
+                }
+            } else {
+                showToast(`บันทึก "${title}" (ปี พ.ศ. ${year}) ในเครื่องเรียบร้อยแล้ว`);
+            }
         }
 
         function openHistoryModal() {
@@ -1763,22 +1909,26 @@
         async function confirmDeleteHistory() {
             if (!deleteHistoryTargetId) return;
             const targetId = deleteHistoryTargetId;
-            if (currentUser && db) {
-                try {
-                    const recordRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'salary_yearly_records', targetId);
-                    await deleteDoc(recordRef);
-                } catch (err) {
-                    console.error('Error deleting history record:', err);
-                    showToast('ลบประวัติไม่สำเร็จ', 'danger');
-                    return;
-                }
-            } else {
-                historyRecords = historyRecords.filter(r => r.id !== targetId);
-                updateHistoryBadge();
-                renderYearlyComparisonChart();
-                renderHistoryModalContent();
-            }
+
+            historyRecords = historyRecords.filter(r => r.id !== targetId);
+            saveToLocalStorage();
+            updateHistoryBadge();
+            renderYearlyComparisonChart();
+            renderHistoryModalContent();
             closeDeleteHistoryModal();
+
+            if (gasWebAppUrl) {
+                setCloudStatus('กำลังลบข้อมูลใน Google Sheets...', 'bg-amber-400 animate-pulse');
+                try {
+                    const res = await postToGoogleSheets({ action: 'deleteRecord', id: targetId });
+                    if (res && res.status === 'ok') {
+                        setCloudStatus('เชื่อมต่อ Google Sheets แล้ว', 'bg-emerald-400');
+                    }
+                } catch (err) {
+                    console.error('Error deleting record from Sheets:', err);
+                    setCloudStatus('ลบใน Google Sheets ไม่สำเร็จ', 'bg-rose-400');
+                }
+            }
             showToast('ลบประวัติย้อนหลังเรียบร้อยแล้ว', 'danger');
         }
 
@@ -1797,13 +1947,12 @@
                 return;
             }
 
-            // รวมข้อมูลตามปี พ.ศ.
             const grouped = {};
             historyRecords.forEach(rec => {
                 const y = String(rec.year);
                 const st = rec.stats || computeStats(rec.employees || []);
                 if (!grouped[y]) {
-                    grouped[y] = { year: y, count: 0, totalNet: 0, totalDiligence: 0, latestNet: 0 };
+                    grouped[y] = { year: y, count: 0, totalNet: 0, totalDiligence: 0 };
                 }
                 grouped[y].count += 1;
                 grouped[y].totalNet += (st.totalNet || 0);
@@ -1871,22 +2020,27 @@
                 const text = await file.text();
                 const data = JSON.parse(text);
                 if (Array.isArray(data.historyRecords)) {
-                    for (const rec of data.historyRecords) {
-                        if (!rec.id || !rec.year) continue;
-                        if (currentUser && db) {
-                            const recordRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'salary_yearly_records', rec.id);
-                            await setDoc(recordRef, rec);
-                        } else if (!historyRecords.some(r => r.id === rec.id)) {
+                    const validRecords = data.historyRecords.filter(rec => rec && rec.id && rec.year);
+                    validRecords.forEach(rec => {
+                        const existingIdx = historyRecords.findIndex(r => r.id === rec.id);
+                        if (existingIdx >= 0) {
+                            historyRecords[existingIdx] = rec;
+                        } else {
                             historyRecords.push(rec);
                         }
+                    });
+                    historyRecords.sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || (b.savedAt || 0) - (a.savedAt || 0));
+                    saveToLocalStorage();
+                    updateHistoryBadge();
+                    renderYearlyComparisonChart();
+                    renderHistoryModalContent();
+
+                    if (gasWebAppUrl && validRecords.length > 0) {
+                        setCloudStatus('กำลังนำเข้าข้อมูลขึ้น Google Sheets...', 'bg-amber-400 animate-pulse');
+                        await postToGoogleSheets({ action: 'importRecords', records: validRecords });
+                        setCloudStatus('เชื่อมต่อ Google Sheets แล้ว', 'bg-emerald-400');
                     }
-                    if (!currentUser || !db) {
-                        historyRecords.sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || (b.savedAt || 0) - (a.savedAt || 0));
-                        updateHistoryBadge();
-                        renderYearlyComparisonChart();
-                        renderHistoryModalContent();
-                    }
-                    showToast(`นำเข้าประวัติย้อนหลัง ${data.historyRecords.length} รายการเรียบร้อยแล้ว`);
+                    showToast(`นำเข้าประวัติย้อนหลัง ${validRecords.length} รายการเรียบร้อยแล้ว`);
                 } else {
                     showToast('รูปแบบไฟล์สำรองไม่ถูกต้อง', 'warning');
                 }
@@ -1898,47 +2052,15 @@
             }
         }
 
-        // ผูกฟังก์ชันเข้ากับ window เพื่อให้ปุ่มใน HTML เรียกใช้งานได้จาก module scope
-        Object.assign(window, {
-            openAddModal,
-            closeAddModal,
-            handleAddEmployee,
-            openDeleteModal,
-            closeDeleteModal,
-            openResetModal,
-            closeResetModal,
-            confirmResetData,
-            exportToCSV,
-            clearSearch,
-            applyBulkPercent,
-            applyCustomBulk,
-            updateEmployeeField,
-            handleLiveInput,
-            finalizeNumberInput,
-            changeWorkingYear,
-            stepWorkingYear,
-            openSaveRecordModal,
-            closeSaveRecordModal,
-            handleSaveRecord,
-            openHistoryModal,
-            closeHistoryModal,
-            filterHistoryByYear,
-            loadHistoryRecord,
-            openDeleteHistoryModal,
-            closeDeleteHistoryModal,
-            confirmDeleteHistory,
-            exportBackupJSON,
-            triggerImportJSON,
-            handleImportJSON
-        });
-
         // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
         window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
             syncWorkingYearInput();
             updateActiveRecordBanner();
             renderTable();
+            updateHistoryBadge();
             renderYearlyComparisonChart();
-            initCloudStorage();
+            syncFromGoogleSheets(false);
         });
     </script>
 </body>
